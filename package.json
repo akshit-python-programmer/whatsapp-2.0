@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "emulators": "firebase emulators:start --only auth,firestore",
+    "dev:local": "NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true next dev"
   },
   "dependencies": {
     "@material-ui/core": "^4.11.3",
@@ -14,7 +16,6 @@
     "email-validator": "^2.0.4",
     "emoji-mart": "^3.0.1",
     "firebase": "^8.4.2",
-    "firebase-tools": "^9.10.0",
     "moment": "^2.29.1",
     "next": "^12.3.7",
     "react": "17.0.2",
@@ -22,5 +23,8 @@
     "react-firebase-hooks": "^3.0.4",
     "styled-components": "^5.2.3",
     "timeago-react": "^3.0.2"
+  },
+  "devDependencies": {
+    "firebase-tools": "^9.10.0"
   }
 }
