@@ -1,65 +1,66 @@
 import styled from "styled-components";
 import Head from "next/head";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { useDocument } from "react-firebase-hooks/firestore";
+import { CircularProgress } from "@material-ui/core";
 import Sidebar from "../../components/sidebar";
 import ChatScreen from "../../components/chatscreen.js";
 import { auth, db } from "../../firebase.js";
-import { useAuthState } from "react-firebase-hooks/auth";
 import getRecipientEmail from "../../utils/getRecipientEmail";
 
-function Chat({ chat, messages }) {
+// Chat data is loaded on the client with the signed-in user's credentials,
+// so Firestore security rules can restrict chats to their participants.
+function Chat() {
+  const router = useRouter();
+  const { id } = router.query;
   const [user] = useAuthState(auth);
+  const [chatSnapshot, loading, error] = useDocument(
+    id ? db.collection("chats").doc(id) : null
+  );
+
+  const chat = chatSnapshot?.exists
+    ? { id: chatSnapshot.id, ...chatSnapshot.data() }
+    : null;
+
+  let content;
+  if (chat) {
+    content = <ChatScreen key={chat.id} chat={chat} />;
+  } else if (!id || loading) {
+    content = (
+      <Centered>
+        <CircularProgress style={{ color: "#00a884" }} />
+      </Centered>
+    );
+  } else {
+    content = (
+      <Centered>
+        <h2>Chat not found</h2>
+        <p>
+          {error
+            ? "You don't have access to this chat."
+            : "This chat doesn't exist or was deleted."}
+        </p>
+        <Link href="/">Back to your chats</Link>
+      </Centered>
+    );
+  }
 
   return (
     <Container>
       <Head>
-        <title>Chat with {getRecipientEmail(chat.users, user)}</title>
+        <title>
+          {chat ? `Chat with ${getRecipientEmail(chat.users, user)}` : "Chat"}
+        </title>
       </Head>
       <Sidebar />
-      <ChatContainer>
-        <ChatScreen chat={chat} messages={messages} />
-      </ChatContainer>
+      <ChatContainer>{content}</ChatContainer>
     </Container>
   );
 }
 
 export default Chat;
-
-export async function getServerSideProps(context) {
-  const ref = db.collection("chats").doc(context.query.id);
-
-  // Prep the messages
-  const messagesRef = await ref
-    .collection("messages")
-    .orderBy("timestamp", "asc")
-    .get();
-
-  const messages = messagesRef.docs
-    .map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }))
-    .map((messages) => ({
-      ...messages,
-      timestamp: messages.timestamp.toDate().getTime(),
-    }));
-
-  //Prep the Chats
-  const chatRes = await ref.get();
-
-  const chat = {
-    id: chatRes.id,
-    ...chatRes.data(),
-  };
-
-  // console.log(chat, messages);
-
-  return {
-    props: {
-      messages: JSON.stringify(messages),
-      chat: chat,
-    },
-  };
-}
 
 const Container = styled.div`
   display: flex;
@@ -75,4 +76,23 @@ const ChatContainer = styled.div`
 
   --ms-overflow-style: none;
   scrollbar-width: none;
+`;
+
+const Centered = styled.div`
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  color: gray;
+
+  > h2 {
+    color: #333;
+    margin: 0;
+  }
+
+  > a {
+    color: #00a884;
+    font-weight: 500;
+  }
 `;

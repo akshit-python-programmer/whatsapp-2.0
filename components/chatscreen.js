@@ -1,7 +1,6 @@
 import styled from "styled-components";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, db } from "../firebase.js";
-import { useRouter } from "next/router";
 import { Avatar, IconButton } from "@material-ui/core";
 import AttachFileIcon from "@material-ui/icons/AttachFile";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
@@ -16,19 +15,16 @@ import TimeAgo from "timeago-react";
 import "emoji-mart/css/emoji-mart.css";
 import { Picker } from "emoji-mart";
 
-function ChatScreen({ chat, messages }) {
-  // console.log(chat, messages);
-
+function ChatScreen({ chat }) {
   const [user] = useAuthState(auth);
   const [input, setInput] = useState("");
   const [EmojiBarOn, setEmojiBarOn] = useState(true);
 
   const endOfMessageRef = useRef(null);
-  const router = useRouter();
   const [messagesSnapShot] = useCollection(
     db
       .collection("chats")
-      .doc(router.query.id)
+      .doc(chat.id)
       .collection("messages")
       .orderBy("timestamp", "asc")
   );
@@ -39,24 +35,17 @@ function ChatScreen({ chat, messages }) {
       .where("email", "==", getRecipientEmail(chat.users, user))
   );
 
-  const showMessages = () => {
-    if (messagesSnapShot) {
-      return messagesSnapShot.docs.map((message) => (
-        <Message
-          key={messages.id}
-          user={message.data().user}
-          message={{
-            ...message.data(),
-            timestamp: message.data().timestamp?.toDate().getTime(),
-          }}
-        />
-      ));
-    } else {
-      return JSON.parse(messages).map((message) => {
-        <Message key={message.id} user={message.user} message={message} />;
-      });
-    }
-  };
+  const showMessages = () =>
+    messagesSnapShot?.docs.map((message) => (
+      <Message
+        key={message.id}
+        user={message.data().user}
+        message={{
+          ...message.data(),
+          timestamp: message.data().timestamp?.toDate().getTime(),
+        }}
+      />
+    ));
 
   const ScrollToBottom = () => {
     endOfMessageRef.current.scrollIntoView({
@@ -76,7 +65,7 @@ function ChatScreen({ chat, messages }) {
       { merge: true }
     );
 
-    db.collection("chats").doc(router.query.id).collection("messages").add({
+    db.collection("chats").doc(chat.id).collection("messages").add({
       timestamp: firebase.firestore.FieldValue.serverTimestamp(),
       message: input,
       user: user.email,
