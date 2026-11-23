@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Only signed-in users can use the app, and a chat (with its messages) is
+// visible only to the two people in it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myEmail() {
+      return request.auth.token.email;
+    }
+
+    function isParticipant(chatId) {
+      return signedIn() &&
+        myEmail() in get(/databases/$(database)/documents/chats/$(chatId)).data.users;
+    }
+
+    // Profiles are readable by any signed-in user (for avatars and last
+    // seen), but each user can only write their own.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /chats/{chatId} {
+      allow read: if signedIn() && myEmail() in resource.data.users;
+      allow create: if signedIn()
+        && request.resource.data.users is list
+        && request.resource.data.users.size() == 2
+        && myEmail() in request.resource.data.users;
+      allow update, delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isParticipant(chatId);
+        allow create: if isParticipant(chatId)
+          && request.resource.data.user == myEmail()
+          && request.resource.data.message is string
+          && request.resource.data.message.size() > 0
+          && request.resource.data.message.size() <= 4096;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
