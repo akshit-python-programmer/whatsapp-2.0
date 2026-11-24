@@ -8,7 +8,7 @@ import { useCollection } from "react-firebase-hooks/firestore";
 import InsertEmoticonIcon from "@material-ui/icons/InsertEmoticon";
 import Message from "./message.js";
 import MicIcon from "@material-ui/icons/Mic";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import firebase from "firebase";
 import getRecipientEmail from "../utils/getRecipientEmail";
 import TimeAgo from "timeago-react";
@@ -47,12 +47,18 @@ function ChatScreen({ chat }) {
       />
     ));
 
-  const ScrollToBottom = () => {
-    endOfMessageRef.current.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
+  // Keep the newest message in view: jump there when the chat opens, then
+  // scroll smoothly whenever a message is sent or received.
+  const messageCount = messagesSnapShot?.docs.length ?? 0;
+  const hasScrolledRef = useRef(false);
+  useEffect(() => {
+    if (!messageCount) return;
+    endOfMessageRef.current?.scrollIntoView({
+      behavior: hasScrolledRef.current ? "smooth" : "auto",
+      block: "end",
     });
-  };
+    hasScrolledRef.current = true;
+  }, [messageCount]);
 
   const sendMessage = (e) => {
     e.preventDefault();
@@ -73,7 +79,6 @@ function ChatScreen({ chat }) {
     });
 
     setInput("");
-    ScrollToBottom();
   };
 
   const onEmojiClick = (emojiObject) => {
@@ -180,7 +185,8 @@ const HeaderInformation = styled.div`
   }
 `;
 const EndOfMessage = styled.div`
-  margin-bottom: 80px;
+  /* Leave room for the sticky input bar when scrolled into view. */
+  scroll-margin-bottom: 90px;
 `;
 
 const HeaderIcons = styled.div``;
@@ -188,7 +194,7 @@ const HeaderIcons = styled.div``;
 const MessageContainer = styled.div`
   padding: 30px;
   background-color: #e5dedb;
-  min-height: 90vh;
+  min-height: calc(100vh - 160px);
 `;
 
 const Input = styled.input`
