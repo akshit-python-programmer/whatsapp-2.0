@@ -7,7 +7,7 @@ import MoreVertIcon from "@material-ui/icons/MoreVert";
 import { useCollection } from "react-firebase-hooks/firestore";
 import InsertEmoticonIcon from "@material-ui/icons/InsertEmoticon";
 import Message from "./message.js";
-import MicIcon from "@material-ui/icons/Mic";
+import SendIcon from "@material-ui/icons/Send";
 import { useEffect, useRef, useState } from "react";
 import firebase from "firebase";
 import getRecipientEmail from "../utils/getRecipientEmail";
@@ -62,6 +62,8 @@ function ChatScreen({ chat }) {
 
   const sendMessage = (e) => {
     e.preventDefault();
+    const text = input.trim();
+    if (!text) return;
 
     //Update Last seen
     db.collection("users").doc(user.uid).set(
@@ -73,7 +75,7 @@ function ChatScreen({ chat }) {
 
     db.collection("chats").doc(chat.id).collection("messages").add({
       timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-      message: input,
+      message: text,
       user: user.email,
       photoURL: user.photoURL,
     });
@@ -128,7 +130,7 @@ function ChatScreen({ chat }) {
         <EndOfMessage ref={endOfMessageRef} />
       </MessageContainer>
 
-      <InputContainer>
+      <InputContainer onSubmit={sendMessage}>
         <InsertEmoticonIcon
           onClick={() => {
             setEmojiBarOn(!EmojiBarOn);
@@ -145,11 +147,21 @@ function ChatScreen({ chat }) {
           />
         )}
 
-        <Input value={input} onChange={(e) => setInput(e.target.value)} />
-        <button hidden disabled={!input} type="submit" onClick={sendMessage}>
-          Send Message
-        </button>
-        <MicIcon />
+        <Input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Type a message"
+          aria-label="Message"
+          maxLength={4096}
+          autoFocus
+        />
+        <IconButton
+          type="submit"
+          aria-label="Send message"
+          disabled={!input.trim()}
+        >
+          <SendIcon />
+        </IconButton>
       </InputContainer>
     </Container>
   );
