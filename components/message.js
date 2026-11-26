@@ -2,17 +2,15 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import styled from "styled-components";
 import { auth } from "../firebase";
 import moment from "moment";
-import { Emoji } from "emoji-mart";
 
 function Message({ user, message }) {
   const [userLoggedIn] = useAuthState(auth);
 
-  const TypeOfMessage = user === userLoggedIn.email ? Sender : Reciever;
+  const TypeOfMessage = user === userLoggedIn?.email ? Sender : Reciever;
 
   return (
     <Container>
       <TypeOfMessage>
-        <Emoji emoji={message.message} size={17} />
         {message.message}
         <TimeStamp>
           {message.timestamp ? moment(message.timestamp).format("LT") : "..."}
@@ -28,13 +26,18 @@ const Container = styled.div``;
 
 const MessageElement = styled.p`
   width: fit-content;
-  padding: 15px;
+  max-width: min(65%, 560px);
+  padding: 10px 15px;
   border-radius: 8px;
-  margin: 10px;
-  min-width: 60px;
-  padding-bottom: 26px;
+  margin: 6px 10px;
+  min-width: 80px;
+  padding-bottom: 24px;
   position: relative;
-  text-align: right;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
 `;
 
 const Sender = styled(MessageElement)`
@@ -43,16 +46,14 @@ const Sender = styled(MessageElement)`
 `;
 
 const Reciever = styled(MessageElement)`
-  background-color: whitesmoke;
-  text-align: left;
+  background-color: white;
 `;
 
 const TimeStamp = styled.span`
   color: gray;
-  padding: 10px;
-  font-size: 9px;
+  padding: 6px 10px;
+  font-size: 11px;
   position: absolute;
   bottom: 0;
-  text-align: right;
   right: 0;
 `;
