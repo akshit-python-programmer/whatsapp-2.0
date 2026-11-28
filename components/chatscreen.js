@@ -18,7 +18,9 @@ import { Picker } from "emoji-mart";
 function ChatScreen({ chat }) {
   const [user] = useAuthState(auth);
   const [input, setInput] = useState("");
-  const [EmojiBarOn, setEmojiBarOn] = useState(true);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const inputRef = useRef(null);
+  const emojiPickerRef = useRef(null);
 
   const endOfMessageRef = useRef(null);
   const [messagesSnapShot] = useCollection(
@@ -81,13 +83,31 @@ function ChatScreen({ chat }) {
     });
 
     setInput("");
+    setShowEmojiPicker(false);
   };
 
-  const onEmojiClick = (emojiObject) => {
-    console.log(emojiObject);
-    setEmojiBarOn(true);
-    setInput(input + emojiObject.native);
+  const addEmoji = (emoji) => {
+    setInput((current) => current + emoji.native);
+    inputRef.current?.focus();
   };
+
+  // Close the emoji picker on Escape or a click outside of it.
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+    const onPointerDown = (e) => {
+      if (!emojiPickerRef.current?.contains(e.target))
+        setShowEmojiPicker(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setShowEmojiPicker(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showEmojiPicker]);
 
   const recipient = recipientSnapShot?.docs?.[0]?.data();
 
@@ -131,23 +151,33 @@ function ChatScreen({ chat }) {
       </MessageContainer>
 
       <InputContainer onSubmit={sendMessage}>
-        <InsertEmoticonIcon
-          onClick={() => {
-            setEmojiBarOn(!EmojiBarOn);
-          }}
-        />
+        <div ref={emojiPickerRef}>
+          <IconButton
+            aria-label="Emoji"
+            aria-expanded={showEmojiPicker}
+            onClick={() => setShowEmojiPicker((open) => !open)}
+          >
+            <InsertEmoticonIcon />
+          </IconButton>
 
-        {EmojiBarOn ? (
-          <p></p>
-        ) : (
-          <Picker
-            emoji="sunglasses"
-            title="WhatsApp 2.0"
-            onSelect={onEmojiClick}
-          />
-        )}
+          {showEmojiPicker && (
+            // Enter in the picker's search box shouldn't submit the message.
+            <PickerPopover
+              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+            >
+              <Picker
+                native
+                emoji="sunglasses"
+                title="Pick an emoji"
+                color="#00a884"
+                onSelect={addEmoji}
+              />
+            </PickerPopover>
+          )}
+        </div>
 
         <Input
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type a message"
@@ -219,6 +249,12 @@ const Input = styled.input`
   margin-left: 15px;
   margin-right: 15px;
   background-color: whitesmoke;
+`;
+
+const PickerPopover = styled.div`
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 10px;
 `;
 
 const InputContainer = styled.form`
