@@ -17,6 +17,7 @@ const app = isFirstInit
 const db = app.firestore();
 const auth = app.auth();
 const provider = new firebase.auth.GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
 
 // Run against the local Firebase emulators with `yarn emulators` and
 // NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true, so development never touches
