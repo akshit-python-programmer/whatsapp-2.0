@@ -3,44 +3,45 @@ import styled from "styled-components";
 import ChatIcon from "@material-ui/icons/Chat";
 import SearchIcon from "@material-ui/icons/Search";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
-import * as EmailValidator from "email-validator";
+import { useState } from "react";
+import { useRouter } from "next/router";
 import { auth, db } from "../firebase.js";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useCollection } from "react-firebase-hooks/firestore";
 import Chat from "./chat.js";
+import NewChatDialog from "./newchatdialog.js";
 
 function Sidebar() {
+  const router = useRouter();
   const [user] = useAuthState(auth);
+  const [newChatOpen, setNewChatOpen] = useState(false);
   const userChatRef = db
     .collection("chats")
     .where("users", "array-contains", user.email);
 
   const [chatSnapshot, loading, error] = useCollection(userChatRef);
 
-  const createChat = () => {
-    const input = prompt(
-      "Please Enter an email address for the user you wish to chat with"
+  const findChatWith = (email) =>
+    chatSnapshot?.docs.find((chat) =>
+      chat.data().users.some((address) => address.toLowerCase() === email)
     );
-    if (!input) return null;
 
-    if (
-      EmailValidator.validate(input) &&
-      !chatAlreadyExists(input) &&
-      input !== user.email
-    ) {
-      // this is wher we need to add to db
-      db.collection("chats").add({
-        users: [user.email, input],
-      });
+  // Opens the existing chat with this person, or creates one.
+  const startChat = async (email) => {
+    if (email === user.email.toLowerCase()) {
+      return "You can't start a chat with yourself.";
     }
+    const existing = findChatWith(email);
+    if (existing) {
+      router.push(`/chat/${existing.id}`);
+      return null;
+    }
+    const chatRef = await db.collection("chats").add({
+      users: [user.email, email],
+    });
+    router.push(`/chat/${chatRef.id}`);
+    return null;
   };
-
-  const chatAlreadyExists = (recipentEmail) =>
-    !!chatSnapshot?.docs.find(
-      (chat) =>
-        chat.data().users.find((user) => user === recipentEmail)?.length > 0
-    );
-  // console.log("key", chatSnapshot);
 
   return (
     <Container>
@@ -63,7 +64,15 @@ function Sidebar() {
         <SearchInput placeholder="Search in Chat" />
       </Search>
 
-      <SidebarButton onClick={createChat}>Start a New Chat</SidebarButton>
+      <SidebarButton onClick={() => setNewChatOpen(true)}>
+        Start a New Chat
+      </SidebarButton>
+
+      <NewChatDialog
+        open={newChatOpen}
+        onClose={() => setNewChatOpen(false)}
+        onSubmit={startChat}
+      />
 
       {/* List of Chats */}
       {chatSnapshot?.docs.map((chat) => (
