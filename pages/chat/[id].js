@@ -30,7 +30,7 @@ function Chat() {
   } else if (!id || loading) {
     content = (
       <Centered>
-        <CircularProgress style={{ color: "#00a884" }} />
+        <CircularProgress />
       </Centered>
     );
   } else {

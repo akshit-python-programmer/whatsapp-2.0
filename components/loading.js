@@ -10,7 +10,7 @@ function Loading() {
         height={120}
         width={120}
       />
-      <CircularProgress style={{ color: "#00a884" }} aria-label="Loading" />
+      <CircularProgress aria-label="Loading" />
     </Container>
   );
 }

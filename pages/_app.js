@@ -5,6 +5,8 @@ import Login from "./login.js";
 import Loading from "../components/loading.js";
 import { useEffect } from "react";
 import firebase from "firebase";
+import { ThemeProvider } from "@material-ui/core/styles";
+import theme from "../styles/theme.js";
 
 function MyApp({ Component, pageProps }) {
   const [user, loading] = useAuthState(auth);
@@ -22,10 +24,12 @@ function MyApp({ Component, pageProps }) {
     }
   }, [user]);
 
-  if (loading) return <Loading />;
-  if (!user) return <Login />;
+  let page;
+  if (loading) page = <Loading />;
+  else if (!user) page = <Login />;
+  else page = <Component {...pageProps} />;
 
-  return <Component {...pageProps} />;
+  return <ThemeProvider theme={theme}>{page}</ThemeProvider>;
 }
 
 export default MyApp;
