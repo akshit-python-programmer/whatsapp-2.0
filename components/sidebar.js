@@ -9,17 +9,24 @@ import { auth, db } from "../firebase.js";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useCollection } from "react-firebase-hooks/firestore";
 import Chat from "./chat.js";
+import getRecipientEmail from "../utils/getRecipientEmail";
 import NewChatDialog from "./newchatdialog.js";
 
 function Sidebar() {
   const router = useRouter();
   const [user] = useAuthState(auth);
   const [newChatOpen, setNewChatOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const userChatRef = db
     .collection("chats")
     .where("users", "array-contains", user.email);
 
   const [chatSnapshot, loading, error] = useCollection(userChatRef);
+
+  const query = search.trim().toLowerCase();
+  const chats = (chatSnapshot?.docs ?? []).filter((chat) =>
+    getRecipientEmail(chat.data().users, user)?.toLowerCase().includes(query)
+  );
 
   const findChatWith = (email) =>
     chatSnapshot?.docs.find((chat) =>
@@ -61,7 +68,13 @@ function Sidebar() {
 
       <Search>
         <SearchIcon />
-        <SearchInput placeholder="Search in Chat" />
+        <SearchInput
+          type="search"
+          placeholder="Search chats"
+          aria-label="Search chats"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </Search>
 
       <SidebarButton onClick={() => setNewChatOpen(true)}>
@@ -75,9 +88,17 @@ function Sidebar() {
       />
 
       {/* List of Chats */}
-      {chatSnapshot?.docs.map((chat) => (
+      {chats.map((chat) => (
         <Chat key={chat.id} id={chat.id} users={chat.data().users} />
       ))}
+
+      {chatSnapshot && !chats.length && (
+        <EmptyList>
+          {query
+            ? `No chats match "${search.trim()}".`
+            : "No chats yet. Start one to say hello!"}
+        </EmptyList>
+      )}
     </Container>
   );
 }
@@ -119,6 +140,16 @@ const SearchInput = styled.input`
   outline-width: 0;
   border: none;
   flex: 1;
+  margin-left: 8px;
+  font-size: 14px;
+  background: transparent;
+`;
+
+const EmptyList = styled.p`
+  padding: 24px;
+  text-align: center;
+  color: gray;
+  font-size: 14px;
 `;
 
 const Header = styled.div`
