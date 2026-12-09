@@ -1,4 +1,11 @@
-import { Avatar, Button, IconButton } from "@material-ui/core";
+import {
+  Avatar,
+  Button,
+  IconButton,
+  Menu,
+  MenuItem,
+  Tooltip,
+} from "@material-ui/core";
 import styled from "styled-components";
 import ChatIcon from "@material-ui/icons/Chat";
 import SearchIcon from "@material-ui/icons/Search";
@@ -17,6 +24,7 @@ function Sidebar() {
   const [user] = useAuthState(auth);
   const [newChatOpen, setNewChatOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [menuAnchor, setMenuAnchor] = useState(null);
   const userChatRef = db
     .collection("chats")
     .where("users", "array-contains", user.email);
@@ -53,16 +61,50 @@ function Sidebar() {
   return (
     <Container>
       <Header>
-        <UserAvatar src={user.photoURL} onClick={() => auth.signOut()} />
+        <Tooltip title={user.email}>
+          <Avatar src={user.photoURL} alt={user.displayName || user.email} />
+        </Tooltip>
 
         <IconContainer>
-          <IconButton>
-            <ChatIcon />
-          </IconButton>
+          <Tooltip title="New chat">
+            <IconButton
+              aria-label="New chat"
+              onClick={() => setNewChatOpen(true)}
+            >
+              <ChatIcon />
+            </IconButton>
+          </Tooltip>
 
-          <IconButton>
+          <IconButton
+            aria-label="Menu"
+            aria-haspopup="true"
+            onClick={(e) => setMenuAnchor(e.currentTarget)}
+          >
             <MoreVertIcon />
           </IconButton>
+          <Menu
+            anchorEl={menuAnchor}
+            keepMounted
+            open={!!menuAnchor}
+            onClose={() => setMenuAnchor(null)}
+          >
+            <MenuItem
+              onClick={() => {
+                setMenuAnchor(null);
+                setNewChatOpen(true);
+              }}
+            >
+              New chat
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setMenuAnchor(null);
+                auth.signOut();
+              }}
+            >
+              Sign out
+            </MenuItem>
+          </Menu>
         </IconContainer>
       </Header>
 
@@ -163,14 +205,6 @@ const Header = styled.div`
   padding: 15px;
   height: 80px;
   border-bottom: 1px solid whitesmoke;
-`;
-
-const UserAvatar = styled(Avatar)`
-  cursor: pointer;
-
-  :hover {
-    opacity: 0.8;
-  }
 `;
 
 const IconContainer = styled.div``;
