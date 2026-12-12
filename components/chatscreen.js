@@ -1,8 +1,8 @@
 import styled from "styled-components";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, db } from "../firebase.js";
-import { Avatar, IconButton } from "@material-ui/core";
-import AttachFileIcon from "@material-ui/icons/AttachFile";
+import { Avatar, IconButton, Menu, MenuItem } from "@material-ui/core";
+import { useRouter } from "next/router";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
 import { useCollection } from "react-firebase-hooks/firestore";
 import InsertEmoticonIcon from "@material-ui/icons/InsertEmoticon";
@@ -18,7 +18,9 @@ import { Picker } from "emoji-mart";
 function ChatScreen({ chat }) {
   const [user] = useAuthState(auth);
   const [input, setInput] = useState("");
+  const router = useRouter();
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState(null);
   const inputRef = useRef(null);
   const emojiPickerRef = useRef(null);
 
@@ -115,33 +117,52 @@ function ChatScreen({ chat }) {
   return (
     <Container>
       <Header>
-        {recipient ? (
-          <Avatar src={recipient?.photoURL} />
+        {recipient?.photoURL ? (
+          <Avatar src={recipient.photoURL} alt="" />
         ) : (
-          <Avatar>{recipientEmail[0]}</Avatar>
+          <Avatar>{recipientEmail[0].toUpperCase()}</Avatar>
         )}
 
         <HeaderInformation>
           <h3>{recipientEmail}</h3>
-          {recipientSnapShot ? (
-            <p>
-              Last Active :{" "}
-              {recipient?.lastSeen?.toDate() ? (
-                <TimeAgo datetime={recipient?.lastSeen?.toDate()} />
-              ) : (
-                "Unavailable"
-              )}
-            </p>
-          ) : (
-            <p>Loading Last Active....</p>
-          )}
+          <p>
+            {!recipientSnapShot ? (
+              "\u00a0"
+            ) : recipient?.lastSeen ? (
+              <>
+                last seen <TimeAgo datetime={recipient.lastSeen.toDate()} />
+              </>
+            ) : recipient ? (
+              "last seen recently"
+            ) : (
+              "hasn't joined WhatsApp 2.0 yet"
+            )}
+          </p>
         </HeaderInformation>
 
         <HeaderIcons>
-          <IconButton>
-            <AttachFileIcon />
+          <IconButton
+            aria-label="Chat options"
+            aria-haspopup="true"
+            onClick={(e) => setMenuAnchor(e.currentTarget)}
+          >
             <MoreVertIcon />
           </IconButton>
+          <Menu
+            anchorEl={menuAnchor}
+            keepMounted
+            open={!!menuAnchor}
+            onClose={() => setMenuAnchor(null)}
+          >
+            <MenuItem
+              onClick={() => {
+                setMenuAnchor(null);
+                router.push("/");
+              }}
+            >
+              Close chat
+            </MenuItem>
+          </Menu>
         </HeaderIcons>
       </Header>
 
@@ -217,12 +238,18 @@ const HeaderInformation = styled.div`
   margin-left: 15px;
   flex: 1;
 
+  min-width: 0;
+
   > h3 {
-    margin-bottom: 3px;
+    margin: 0 0 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   > p {
-    font-size: 14px;
+    margin: 0;
+    font-size: 13px;
     color: gray;
   }
 `;
