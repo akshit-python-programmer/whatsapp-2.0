@@ -1,6 +1,7 @@
 import Head from "next/head";
 import styled from "styled-components";
 import Sidebar from "../components/sidebar.js";
+import { mobile } from "../styles/media.js";
 
 export default function Home() {
   return (
@@ -43,6 +44,10 @@ const Welcome = styled.main`
   text-align: center;
   background-color: #f0f2f5;
   border-bottom: 6px solid #25d366;
+
+  ${mobile} {
+    display: none;
+  }
 
   > img {
     opacity: 0.85;

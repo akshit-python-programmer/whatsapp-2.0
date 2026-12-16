@@ -67,8 +67,10 @@ const Container = styled.div`
 `;
 const ChatContainer = styled.div`
   flex: 1;
-  overflow: scroll;
+  min-width: 0;
+  overflow-y: auto;
   height: 100vh;
+  height: 100dvh;
 
   ::-webkit-scrollbar {
     display: none;

@@ -4,6 +4,8 @@ import { auth, db } from "../firebase.js";
 import { Avatar, IconButton, Menu, MenuItem } from "@material-ui/core";
 import { useRouter } from "next/router";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
+import ArrowBackIcon from "@material-ui/icons/ArrowBack";
+import { mobile } from "../styles/media.js";
 import { useCollection } from "react-firebase-hooks/firestore";
 import InsertEmoticonIcon from "@material-ui/icons/InsertEmoticon";
 import Message from "./message.js";
@@ -117,6 +119,10 @@ function ChatScreen({ chat }) {
   return (
     <Container>
       <Header>
+        <BackButton aria-label="Back to chats" onClick={() => router.push("/")}>
+          <ArrowBackIcon />
+        </BackButton>
+
         {recipient?.photoURL ? (
           <Avatar src={recipient.photoURL} alt="" />
         ) : (
@@ -260,10 +266,27 @@ const EndOfMessage = styled.div`
 
 const HeaderIcons = styled.div``;
 
+const BackButton = styled(IconButton)`
+  &&& {
+    display: none;
+    margin-right: 4px;
+  }
+
+  ${mobile} {
+    &&& {
+      display: inline-flex;
+    }
+  }
+`;
+
 const MessageContainer = styled.div`
   padding: 30px;
   background-color: #e5dedb;
   min-height: calc(100vh - 160px);
+
+  ${mobile} {
+    padding: 12px 8px;
+  }
 `;
 
 const Input = styled.input`

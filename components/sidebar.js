@@ -17,6 +17,7 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { useCollection } from "react-firebase-hooks/firestore";
 import Chat from "./chat.js";
 import getRecipientEmail from "../utils/getRecipientEmail";
+import { mobile } from "../styles/media.js";
 import NewChatDialog from "./newchatdialog.js";
 
 function Sidebar() {
@@ -59,7 +60,7 @@ function Sidebar() {
   };
 
   return (
-    <Container>
+    <Container $chatOpen={!!router.query.id}>
       <Header>
         <Tooltip title={user.email}>
           <Avatar src={user.photoURL} alt={user.displayName || user.email} />
@@ -151,15 +152,25 @@ const Container = styled.div`
   flex: 0.45;
   border-right: 1px solid whitesmoke;
   height: 100vh;
+  height: 100dvh;
   min-width: 300px;
   max-width: 300px;
-  overflow-y: scroll;
+  overflow-y: auto;
+  scrollbar-width: none;
 
   ::-webkit-scrollbar {
     display: none;
   }
 
   -ms-overflow-style: none;
+
+  ${mobile} {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    border-right: none;
+    display: ${({ $chatOpen }) => ($chatOpen ? "none" : "block")};
+  }
 `;
 
 const Search = styled.div`

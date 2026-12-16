@@ -2,6 +2,7 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import styled from "styled-components";
 import { auth } from "../firebase";
 import moment from "moment";
+import { mobile } from "../styles/media.js";
 
 function Message({ user, message }) {
   const [userLoggedIn] = useAuthState(auth);
@@ -38,6 +39,11 @@ const MessageElement = styled.p`
   overflow-wrap: anywhere;
   line-height: 1.4;
   box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+
+  ${mobile} {
+    max-width: 85%;
+    margin: 6px 4px;
+  }
 `;
 
 const Sender = styled(MessageElement)`
