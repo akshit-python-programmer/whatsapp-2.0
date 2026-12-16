@@ -13,6 +13,7 @@ import SendIcon from "@material-ui/icons/Send";
 import { useEffect, useRef, useState } from "react";
 import firebase from "firebase";
 import getRecipientEmail from "../utils/getRecipientEmail";
+import formatDay from "../utils/formatDay";
 import TimeAgo from "timeago-react";
 import "emoji-mart/css/emoji-mart.css";
 import { Picker } from "emoji-mart";
@@ -41,17 +42,33 @@ function ChatScreen({ chat }) {
       .where("email", "==", getRecipientEmail(chat.users, user))
   );
 
-  const showMessages = () =>
-    messagesSnapShot?.docs.map((message) => (
-      <Message
-        key={message.id}
-        user={message.data().user}
-        message={{
-          ...message.data(),
-          timestamp: message.data().timestamp?.toDate().getTime(),
-        }}
-      />
-    ));
+  // Messages, with a divider wherever the day changes. A message that was
+  // just sent has no server timestamp yet, so it counts as today.
+  const showMessages = () => {
+    let previousDay = null;
+    return messagesSnapShot?.docs.flatMap((message) => {
+      const data = message.data();
+      const timestamp = data.timestamp?.toDate().getTime();
+      const day = formatDay(timestamp ?? Date.now());
+      const items = [];
+      if (day !== previousDay) {
+        items.push(
+          <DayDivider key={`day-${message.id}`}>
+            <span>{day}</span>
+          </DayDivider>
+        );
+        previousDay = day;
+      }
+      items.push(
+        <Message
+          key={message.id}
+          user={data.user}
+          message={{ ...data, timestamp }}
+        />
+      );
+      return items;
+    });
+  };
 
   // Keep the newest message in view: jump there when the chat opens, then
   // scroll smoothly whenever a message is sent or received.
@@ -265,6 +282,21 @@ const EndOfMessage = styled.div`
 `;
 
 const HeaderIcons = styled.div``;
+
+const DayDivider = styled.div`
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
+
+  > span {
+    padding: 5px 12px;
+    border-radius: 8px;
+    background-color: white;
+    color: #54656f;
+    font-size: 12.5px;
+    box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  }
+`;
 
 const BackButton = styled(IconButton)`
   &&& {
