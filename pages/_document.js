@@ -37,6 +37,7 @@ export default class MyDocument extends Document {
     return (
       <Html lang="en">
         <Head>
+          <link rel="icon" href="/favicon.ico" />
           <meta name="theme-color" content="#00a884" />
           <meta
             name="description"

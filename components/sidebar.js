@@ -150,6 +150,7 @@ export default Sidebar;
 
 const Container = styled.div`
   flex: 0.45;
+  background-color: white;
   border-right: 1px solid whitesmoke;
   height: 100vh;
   height: 100dvh;

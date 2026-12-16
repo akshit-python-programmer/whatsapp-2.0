@@ -76,7 +76,7 @@ const ChatContainer = styled.div`
     display: none;
   }
 
-  --ms-overflow-style: none;
+  -ms-overflow-style: none;
   scrollbar-width: none;
 `;
 
