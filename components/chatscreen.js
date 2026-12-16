@@ -243,7 +243,11 @@ function ChatScreen({ chat }) {
 
 export default ChatScreen;
 
-const Container = styled.div``;
+const Container = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+`;
 
 const Header = styled.div`
   position: sticky;
@@ -314,7 +318,7 @@ const BackButton = styled(IconButton)`
 const MessageContainer = styled.div`
   padding: 30px;
   background-color: #e5dedb;
-  min-height: calc(100vh - 160px);
+  flex: 1;
 
   ${mobile} {
     padding: 12px 8px;
@@ -323,6 +327,9 @@ const MessageContainer = styled.div`
 
 const Input = styled.input`
   flex: 1;
+  /* Inputs don't shrink below their default width in a flex row otherwise,
+     which pushed the send button off narrow screens. */
+  min-width: 0;
   outline: 0;
   border: none;
   border-radius: 10px;
@@ -331,6 +338,12 @@ const Input = styled.input`
   margin-left: 15px;
   margin-right: 15px;
   background-color: whitesmoke;
+
+  ${mobile} {
+    padding: 14px 16px;
+    margin-left: 4px;
+    margin-right: 4px;
+  }
 `;
 
 const PickerPopover = styled.div`
