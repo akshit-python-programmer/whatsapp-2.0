@@ -1,34 +1,73 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# WhatsApp 2.0
 
-## Getting Started
+A real-time, one-to-one chat app inspired by WhatsApp Web, built with
+[Next.js](https://nextjs.org/), [Firebase](https://firebase.google.com/)
+(Authentication + Cloud Firestore), Material-UI and styled-components.
 
-First, run the development server:
+## Features
+
+- Sign in with Google
+- Start a chat with anyone by email address; existing chats are reused
+- Messages appear instantly for both people, with day dividers and timestamps
+- Emoji picker
+- Search your chats
+- "Last seen" status for each contact
+- Works on phones: one pane at a time, with a back button
+- Firestore security rules that keep each chat private to its two participants
+
+## Getting started
+
+You need Node.js 16 or newer and Yarn.
 
 ```bash
-npm run dev
-# or
+yarn install
 yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). `yarn dev` uses the
+Firebase project configured in `firebase.js`.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## Developing against local emulators
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+To work without touching real data, run the Firebase Auth and Firestore
+emulators (the Firestore emulator needs Java installed):
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+```bash
+yarn emulators
+```
 
-## Learn More
+Then, in a second terminal:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+yarn dev:local
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The emulators enforce `firestore.rules` and offer a fake Google sign-in, so
+you can sign in as several test users in different browser windows.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Security rules
 
-## Deploy on Vercel
+`firestore.rules` lets signed-in users read profiles but only write their own,
+and makes chats and messages readable only by the two people in a chat.
+Deploy them to your Firebase project with:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npx firebase deploy --only firestore:rules
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Project structure
+
+| Path                 | What it does                                     |
+| -------------------- | ------------------------------------------------ |
+| `pages/_app.js`      | Auth gate, theme, and last-seen updates          |
+| `pages/index.js`     | Chat list and welcome panel                      |
+| `pages/chat/[id].js` | Loads a chat and renders the conversation        |
+| `components/`        | Sidebar, chat row, chat screen, message, dialogs |
+| `firebase.js`        | Firebase setup (and emulator wiring)             |
+| `firestore.rules`    | Firestore security rules                         |
+
+## Deploying
+
+The app deploys to [Vercel](https://vercel.com/new) like any Next.js app. Add
+your deployment's domain to **Authentication → Settings → Authorized domains**
+in the Firebase console so Google sign-in works there.
